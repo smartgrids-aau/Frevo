@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FREVO workbench</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="frevo_icon_32.png">
+</head>
+<body>
+<header>
+  <a class="brand" href="#/new"><img src="frevo_icon_64.png" alt="" width="32" height="32">FREVO</a>
+  <nav>
+    <a href="#/new" data-view="new">New experiment</a>
+    <a href="#/runs" data-view="runs">Runs <span id="running-badge" class="badge" hidden></span></a>
+    <a href="#/results" data-view="results">Results</a>
+    <a href="#/components" data-view="components">Components</a>
+  </nav>
+</header>
+<main id="main"></main>
+<script src="charts.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

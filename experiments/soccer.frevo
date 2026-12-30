@@ -1,0 +1,7 @@
+# Robot soccer, four against four, ranked by a Swiss tournament.
+problem               = Soccer
+representation        = RecurrentNet
+representation.hidden = 6
+method.population     = 30
+method.generations    = 150
+ranking               = SwissTournament

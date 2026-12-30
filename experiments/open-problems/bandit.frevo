@@ -1,0 +1,15 @@
+# A two-armed bandit whose arms swap roles twice per episode, without notice.
+problem               = study.Bandit
+representation        = FeedForwardNet | RecurrentNet | SpikingNet | NeatNet
+NeatNet.recurrent     = true
+method.generations    = 300
+runs                  = 20
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3
+
+# the GA settings these results were made with (the defaults are population 100 and mutationScale 1.67 since stage 6)
+GA.population = 50
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF

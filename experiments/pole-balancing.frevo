@@ -1,0 +1,5 @@
+# Balance a pole on a cart for 20 seconds.
+problem               = CartPole
+representation        = RecurrentNet
+method                = GA
+method.generations    = 100

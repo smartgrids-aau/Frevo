@@ -1,0 +1,9 @@
+# All methods on a noisy robot task, same representation.
+problem               = Light
+representation        = FeedForwardNet
+method                = RandomSearch | GA | CellularEA | CMAES | NEAT
+CMAES.population      = 50
+NEAT.population       = 50
+method.generations    = 100000
+budget                = 20000
+runs                  = 10

@@ -1,0 +1,4 @@
+# Shell scripts must keep LF line endings, also where core.autocrlf is on (Windows).
+*.sh text eol=lf
+frevo text eol=lf
+frevo.bat text eol=crlf

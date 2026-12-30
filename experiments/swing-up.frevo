@@ -1,0 +1,5 @@
+# Swing a hanging pole up and keep it there.
+problem               = CartPole
+problem.task          = SWING_UP
+representation        = RecurrentNet
+method.generations    = 300

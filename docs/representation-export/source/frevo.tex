@@ -1,0 +1,347 @@
+\documentclass[a4paper]{llncs}
+
+\usepackage{amssymb}
+\setcounter{tocdepth}{3}
+\usepackage{graphicx}
+\graphicspath{{../}}
+\usepackage{subfig}
+\usepackage[percent]{overpic}
+
+\usepackage{color}
+% \newcommand{\jp}[1]{\textcolor{red}{#1}}
+% \usepackage{soul}
+% \newcommand{\jprepl}[2]{\jp{\st{#1}#2}}
+% \newcommand{\jprem}[1]{\jp{\st{#1}}}
+
+
+\usepackage{url}
+\usepackage{amsmath,tikz}
+\usepackage{datetime}
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{arrows}
+\urldef{\mailsa}\path|tomaszso@edu.aau.at|
+\newcommand{\keywords}[1]{\par\addvspace\baselineskip
+\noindent\keywordname\enspace\ignorespaces#1}
+
+\begin{document}
+\sloppy
+\mainmatter  % start of an individual contribution
+
+\newdate{date}{20}{06}{2017}
+%\displaydate{date}
+% first the title is needed
+\title{\textit{Frevo} representation export \\ \small 20.06.2017 version 0.2}
+
+% a short form should be given in case it is too long for the running head
+%\titlerunning{\textit{Keval} algorithm development}
+
+% the name(s) of the author(s) follow(s) next
+%
+% NB: Chinese authors should write their first names(s) in front of
+% their surnames. This ensures that the names appear correctly in
+% the running heads and the author index.
+%
+\author{Tomasz Sosnowski}
+
+%
+%\authorrunning{\textit{Keval} data mining algorithm development}
+% (feature abused for this document to repeat the title also on left hand pages)
+
+% the affiliations are given next; don't give your e-mail address
+% unless you accept that it will be published
+\institute{Networked and Embedded Systems, Alpen-Adria-Universit{\"a}t Klagenfurt\\
+Smart Grids Group\\
+\mailsa\\
+%\mailsb\\
+}
+
+%
+% NB: a more complex sample for affiliations and the mapping to the
+% corresponding authors can be found in the file "llncs.dem"
+% (search for the string "\mainmatter" where a contribution starts).
+% "llncs.dem" accompanies the document class "llncs.cls".
+%
+\maketitle
+
+
+\begin{abstract}
+\textit{Frevo} is a tool for learnig and evolving the software agents in simulated environment.
+It has a potential for the use in field of robotics, where software agents after learning would operate robots in real world.
+However, in order to use a software agent for such purpose it must first be transformed from internal \textit{Frevo} representation to code in the programming language of the target system.
+Since there are multiple possible types of agents and programming languages, some kind of generic solution was necessary.
+In this work we developed such solution.
+%\keywords{Linked Data, Data Mining, SPARQL, classification, URI, graph pattern, triple pattern}
+\end{abstract}
+
+\section{Introduction}
+In the field of Artificial Intelligence there exist multiple problems and benchmarks for autonomous software agents to learn and solve.
+There are also multiple possible agents, including different kinds of neural networks (like Hebbian network or fully connected network \cite{demuth2014neural}).
+
+Separate development of several different kinds of agents for various problems may be too bothersome for many researchers.
+Faced with multiple possible agent-problem combinations, developing the specialized tools for each one is impractical, and some more generic approach is necessary.
+
+The \textit{Frevo} (Framework for Evolutionary Design) project \cite{sobe:eval4saso12} aims to solve this problem by providing the general tool for agent learning.
+It allows users to learn their software agents in simulated environment utilizing ready-to-use set of problems.
+Each such agent is an instance of the particular \textit{Frevo} representation (usually some kind of a neural network), so the user does not even need to implement his own agent -- in most cases it should be enough to take the one of the generic representations provided by \textit{Frevo}.
+
+\textit{Frevo} employs evolutionary design, that is, instead of learning just one agent at time, the whole population of agents is learned over several generations.
+In each epoch new agents are evolved, some of them may have better performance than ancestors.
+
+Many of the problems available in \textit{Frevo} -- like search for light -- are derived from the field of robotics.
+Thus the agent's learned behavior in such problem makes excellent software to be uploaded to a robot.
+This is how the need to export the agents from \textit{Frevo} environment to an embedded system has emerged.
+
+But there is another problem: there are many possible representations and many programming languages to express them.
+A custom representation exporter for each representation-language pair would be too ineffective.
+A more generic solution was necessary, and this work is an attempt to create such solution.
+
+Early on, it was decided the representation export should be implemented in two steps: first the representation is exported to some intermediate language, then this intermediate language is translated to the target programming language.
+This way we avoid creation of a separate exporter for each representation-language pair.
+Instead we have just one exporter to the intermediate language for each representation and one code generator for each target language.
+
+The general workflow is shown in the Figure \ref{blockoutline} and explained in following sections.
+
+\tikzstyle{decision} = [diamond, draw, fill=white, 
+    text width=9em, text badly centered, node distance=3cm, inner sep=0pt]
+\tikzstyle{block} = [rectangle, draw, fill=white, 
+    text width=10em, text centered, rounded corners, minimum height=4em]
+\tikzstyle{line} = [draw, -latex']
+\tikzstyle{cloud} = [draw, ellipse,fill=red!20, node distance=3cm,
+    minimum height=2em]
+    \hspace{-3cm}
+\begin{figure}
+\begin{tikzpicture}[anchor=center,node distance = 3cm, auto,every path/.style={line width=1mm}]
+    % Place nodes
+    \node [block] (stepone) {\textit{Frevo} representation};
+    \node [block, right of=stepone, xshift=3cm] (steptwo) {\textit{Arduino C} code without container class declaration and libraries};
+    \node [block, above of=steptwo, xshift=2.5cm] (stepthree) {code in a target language};
+    \node [block, below of=steptwo, xshift=2.5cm] (side) {full \textit{Arduino C} code};
+    \path [line] (stepone) -- node[above]{string template}(steptwo);
+    \path [line] (steptwo) |- node[left]{parsing and translating}(stepthree);
+    \path [line] (steptwo) |- node[left]{appending hardcoded declarations}(side);
+\end{tikzpicture}
+\caption{General schema of representation export workflow}
+\label{blockoutline}
+\end{figure}
+
+\section{Intermediate language}
+The selection of proper intermediate language was a crucial decision for this work.
+Several alternatives were considered.
+
+An obvious thought for such task was to use XML (Extensible Markup Language) \cite{Maler:08:EML}.
+This is an flexible solution, which can be tailored exactly to the task by the development of proper XML schemas.
+Unfortunately, the XML is a "blank page", which may be used for any content, but the user must define everything on his own.
+All of the XML schemas and parsers for everything what is required would need to be developed from scratch.
+Such attempt would take a lot of effort with no guarantee of success.
+
+Another approach would be to use one of the existing programming languages.
+The advantage of such a solution lies in the fact that every programming language is a well-defined standard with syntax already suitable for programming.
+Reusing such an existing solution may save a lot of development effort.
+Moreover, the intermediate language may be actually one of the target languages, thus saving some more effort.
+On the other hand, the interlanguage translation may be difficult and tricky.
+Each programming language has its own quirks which do not translate well to other languages.
+Fortunately, our task does not require us to build a perfect interlanguage translator with the ability to translate every valid piece of code.
+Instead, we just need to be able to translate the structures required by the \textit{Frevo} representations.
+
+Then there are other possibilities, like \textit{Java} bytecode, which is an intermediate language for a range of languages (\textit{Java}, \textit{Scala}, \textit{Clojure}) runnable on multiple platforms using Java Virtual Machine.
+However, Java bytecode is designed to be parsed into machine language, not a code in another programming language, so it does not satisfy our needs.
+
+In the end, after considering the aforementioned advantages and disadvantages, we have chosen to use an existing programming language as the intermediate language.
+More precisely, we used a subset of \textit{Arduino C} to express the \textit{Frevo} representations.
+Thanks to the proliferation of Arduino microcontrollers this is a quite standard, mainstream language, well-known to researchers working in field of robotics.
+It is also one of our target languages, and perhaps the most important one -- so it makes sense to have the possibility of generating such code directly from \textit{Frevo} representation, without risking the dangers of interlanguage translation.
+Moreover, Arduino C is perhaps the most restrictive of our target languages, so it should be easier to translate it into another language than other way around.
+However, there are some problems with this language, mentioned also in Section~\ref{problems}.
+First, \textit{Arduino C} differs from the standard \textit{C} language, and the numerical variable type ranges may differ for various Arduino boards.
+But the more difficult problem to tackle was lack of the possibility to return an array by the function -- this issue have been covered in Section~\ref{render}.
+
+\section{Rendering representation to \textit{Arduino C}}\label{render}
+In order to export \textit{Frevo} representation instances (agents) to \textit{Arduino C} code, we used the \textit{StringTemplate} library for managing the string templates \cite{parr2004stringtemplate}.
+Each of the representations in \textit{Frevo} should have a corresponding string template file, which contains essentially an \textit{Arduino C} implementation of the representation with string template parameters in place of hardcoded values.
+Such a template file is shown in Figure \ref{tempfile}.
+Then the \textit{Frevo}, using \textit{StringTemplate} library, renders such template using the parameters of a particular representation instance.
+The result of rendering should be the text file containing valid \textit{Arduino C} code, as shown in the Figure \ref{ardfile1}.
+
+\begin{figure}
+  \centering
+    \includegraphics[width=1.0\textwidth]{stringtemplate.png}
+ \caption{Fragment of a string template file for the \textit{FullyMeshedNet} representation, please note that the parameters, including also some arrays -- in the rendered file arrays will be initialized with hardcoded values.}
+\label{tempfile}
+\end{figure}
+
+\begin{figure}
+  \centering
+    \includegraphics[width=0.5\textwidth]{arduino.png}
+ \caption{Fragment of a rendered code in \textit{Arduino C}}
+\label{ardfile1}
+\end{figure}
+
+Unfortunately, implementation of the representations in \textit{Arduino C} was not a straightforward task.
+
+First of all, in contrast to ordinary \textit{C} language, \textit{Arduino C} does not allow function to return an array.
+Standard workaround include usage of pointers, but that was an unacceptable solution for us because of the requirement to translate the code into another programming languages -- some of those not supporting pointers.
+Instead we solved that problem by introducing the container class.
+\textit{Arduino C} allows functions to return class instances, so we just created a class which only and public field is an array, initiated in constructor.
+So all other functions using such output must handle an array embedded in the class instance (or unpack it), but that should not be a problem.
+
+Another interesting problem, caused by \textit{C} language in general, was the problem of array size -- the method of array size computation in \textit{C} is quite complex and could not be easily translated to other languages.
+Instead we just pass the array size as the separate argument, which simplifies the task.
+You can see an example of this in the Figure \ref{ardfile1}.
+
+Not everything is rendered, though.
+Some constant parts of the code for each language are hardcoded -- this includes container class declaration and import of libraries.
+Figure \ref{ardfile2} shows such declaration.
+It is appended to \textit{Arduino C} code in the end of process to not make it a part of "intermediate" form of code to be translated into other languages.
+
+\begin{figure}
+  \centering
+    \includegraphics[width=0.8\textwidth]{arduino2.png}
+ \caption{Fragment of a rendered code in \textit{Arduino C}, please note class declaration}
+\label{ardfile2}
+\end{figure}
+
+\section{Parsing and translating to other languages}
+There exist some off-the-shelf solutions for interlanguage translation.
+One may mention here for example \textit{Google Web Toolkit} (\textit{GWT}), which translates the \textit{Java} code into \textit{JavaScript} in order to deploy it as a webpage.
+
+However, such general-use translation may be tricky.
+\textit{GWT}, for example, does not allow to use some otherwise useful libraries and classes.
+
+We found that the general solution capable to translate any valid \textit{C} code may not be the best idea.
+Instead, we focused on translation of the structures required by the \textit{Frevo} representations.
+
+But still we needed some parser for \textit{Arduino C} language.
+In order to generate such parser, we used \textit{ANTLR} (\textit{ANother Tool for Language Recognition}) parser generator \cite{parr2013definitive}.
+One of the advantages of this parser generator is its compatibility with \textit{StringTemplate} library -- in fact, they both are developed by the same author.
+
+\begin{figure}
+  \centering
+    \includegraphics[width=1.0\textwidth]{grammar.png}
+ \caption{Fragment of a grammar file with regular expressions for \textit{Arduino C} parsing}
+\label{gramfile}
+\end{figure}
+
+This tool allows us to compile a grammar file (based on regular expressions) for \textit{Arduino C} into \textit{Java} classes able to parse the \textit{Arduino C} code and render corresponding code in anoother language using string template files.
+Command line for frammar file compilation (using \textit{ANTLR} 3.1.1) is as follows:
+\begin{verbatim}
+java -cp antlr-3.1.1.jar org.antlr.Tool [grammar file name here]
+\end{verbatim}
+Such grammar file is shown in the figure \ref{gramfile}.
+The grammar file and resulting \textit{Java} classes are specific only for the parsed language.
+The target language depends only on template files, which may be easily replaced without changes to \textit{Frevo} code.
+
+Our parser is able to parse the required structures in \textit{Arduino C} language, including some mathematical functions:
+\begin{description}
+\item[floor] -- largest integer less or equal given number;
+\item[ceil] -- smallest integer greater or equal given number;
+\item[round] -- nearest integer;
+\item[sin] -- sine value;
+\item[cos] -- cosine value;
+\item[sinh] -- hyperbolic sine;
+\item[cosh] -- hyperbolic cosine;
+\item[tan] -- tangent;
+\item[tanh] -- hyperbolic tangent;
+\item[exp] -- e to the power of a given number;
+\item[log] -- natural logarithm;
+\item[log10] -- base 10 logarithm;
+\item[sqrt] -- square root;
+\item[pow] -- power (takes two arguments: base and exponent);
+\item[abs] -- absolute value.
+\end{description}
+
+\begin{figure}
+  \centering
+    \includegraphics[width=0.9\textwidth]{java.png}
+ \caption{Fragment of a language file with string templates for \textit{Java}}
+\label{langfile}
+\end{figure}
+
+This way the user needs just to provide appropriate language file.
+An example of such file (for \textit{Java}) is shown in the Figure \ref{langfile}.
+
+An example of translated code in \textit{Python} is shown in Figure \ref{pyt2}.
+
+\begin{figure}
+  \centering
+    \includegraphics[width=0.7\textwidth]{python2.png}
+ \caption{Fragment of a \textit{Python} file translated using our parser, except for the class declaration and library import}
+\label{pyt2}
+\end{figure}
+
+\section{Problems}\label{problems}
+As mentioned already in a Section \ref{render}, there are some problems with \textit{Frevo} representation export.
+This includes:
+\begin{itemize}
+\item some variable names in original \textit{Frevo} code were reserved codewords in other languages and thus have been changed;
+\item functions must return class instance containing array instead of the array itself, because of the limitations of \textit{Arduino C};
+\item array size must be given as an argument;
+\item in order to be able to use global variables inside Python functions, we simply listed all globals in each function (using Python codeword \texttt{global}), thus there cannot be any local variables with the same names as globals;
+\item in case of if/else clauses and loops, the block of instructions must be enclosed in curly brackets;
+\item arrays may have only one or two dimensions -- development of an arbitrary n-dimensional array is not impossible, but more complicated;
+\item all variable declarations in a code block are moved to the beginning of the block.
+\end{itemize}
+\section{Tutorials}
+
+\subsection{General use with GUI}
+In order to export the representation instance, a user just needs to open the "details" window for the representation using \textit{Frevo} GUI (first representation file must be opened using \texttt{File->Open->Results}).
+As shown in the figure \ref{details}, it has an "Export the source code" menu with a list of possible languages.
+\begin{figure}
+  \centering
+    \includegraphics[width=0.5\textwidth]{frame.png}
+ \caption{Details window with an "Export the source code" menu}
+\label{details}
+\end{figure}
+%After clicking the "Export representation" button, the language selection window appears with a list of possible languages, as shown in the figure \ref{selection}.
+Available languages always consist of \textit{C} plus a list of languages defined in language files.
+This list is generated dynamically based on available language files in \textit{Frevo} directory.
+All files with \texttt{.stg} extension are considered to be language files.
+Name of the file (without extension) becomes a name of a language on the list.
+After selecting the language, user is propmpted to enter the file name in a standard file saving dialog.
+Resulting code is saved as a text file of a given name.
+
+User must be aware, though, that \textit{Frevo} directory must contain not only the language files, but also the template files for representations (files named \texttt{RepresentationName.template}) -- an attempt to export a representation without template file will result in throwing an error.
+\subsection{Command line use}
+Representation instances may be exported using the command line:
+\begin{verbatim}
+launch_Frevo.bat -e "[parameters]"
+\end{verbatim}
+The \texttt{[parameters]} are the following elements:
+\begin{description}
+\item[filename] -- specifies the representation file name, where the populations of representations are stored (mandatory parameter);
+\item[out] -- specifies the output file name (mandatory parameter);
+\item[language] -- name of the language, either "C" or the name of the language file (without extension) in \textit{Frevo} directory (optional parameter, default value is "C");
+\item[population] -- ordinal number (ordering starts with 0) of the population in the representation file (optional parameter, default value is 0 -- the first population in a file);
+\item[representation] -- ordinal number (ordering starts with 0) of the representation instance in the population (optional parameter, default value is 0 -- the first representation in the population).
+\end{description}
+All parameters in command line must be given as tuples \texttt{[parameter name]=[value]}.
+These tuples should be separated by spaces, commas or semicolons.
+Order of the parameters does not matter.
+For example:
+\begin{verbatim}
+launch_Frevo.bat -e "filename=Pong_g199.zre out=pong.py 
+ language=Python population=0 representation=5"
+\end{verbatim}
+
+User must be aware, though, that \textit{Frevo} directory must contain not only the language files, but also the template files for representations (files named \texttt{RepresentationName.template}) -- an attempt to export a representation without template file will result in throwing an error.
+
+\subsection{Adding new representations}
+In order to add the export for a new representation in \textit{Frevo}, the programmer should create a representation template file and override the \texttt{AbstractRepresentation.getC()} method (assuming that the new representation implements \texttt{AbstractRepresentation} class).
+The template file name should follow the pattern \texttt{[representation name].template}.
+The content of template file should be the \textit{Arduino C} code for the representation with template parameters in place of the to-be-hardcoded values of the representation (like weights of neural network).
+A method overriding the \texttt{AbstractRepresentation.getC()} should load the template file and set all these parameters (\texttt{StringTemplate.setAttribute()} method).
+Any users willing to add the new representation are advised to take a look at the template files of the already existing representations. 
+
+\subsection{Adding new language}
+In order to add a export for a new language, the programmer needs to create a new language file.
+Such a file should have the name following the pattern \texttt{[language name].stg}.
+It should contain all string templates used by the parser - the user is advised to take a look at the existing language files and reuse their content with appropriate modifications.
+In case some string templates are missing, an error should be thrown with the missing template name in the error message, so it should not be too hard to identify and fix such problems.
+
+Language files should be stored in \textit{Frevo} directory in order to enable their usage.
+
+\subsubsection*{\ackname}
+The research leading to these results has received funding from the European Union Horizon 2020 research and innovation programme under grant agreement No 731946 (project CPSwarm).
+\bibliographystyle{splncs03}
+\bibliography{frevo}{}
+
+\end{document}

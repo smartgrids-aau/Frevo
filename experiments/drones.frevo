@@ -1,0 +1,5 @@
+# Five drones without map, position or radio cover an unknown area together.
+problem               = Drones
+representation        = RecurrentNet
+representation.hidden = 4
+method.generations    = 60

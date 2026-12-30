@@ -1,0 +1,18 @@
+# Do the options of the spiking network (recurrent hidden layer, evolvable neuron parameters) help? (D29)
+# Run with experiments/spiking-options/run.sh
+problem = TMaze
+representation = SpikingNet
+SpikingNet.recurrent = false | true
+SpikingNet.adaptive = false | true
+method = GA
+method.generations = 300
+runs = 20
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3
+
+# the GA settings these results were made with (the defaults are population 100 and mutationScale 1.67 since stage 6)
+GA.population = 50
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF

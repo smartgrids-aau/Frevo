@@ -1,0 +1,11 @@
+# Which method and representation solve the double pole?
+# A fixed network needs all its weights tuned; NEAT grows what it needs.
+problem               = CartPole
+problem.poles         = 2
+representation        = RecurrentNet | NeatNet
+method                = GA | CellularEA | CMAES | NEAT
+RecurrentNet.hidden   = 3
+CMAES.population      = 40
+method.generations    = 100000
+budget                = 15000
+runs                  = 10

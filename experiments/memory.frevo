@@ -1,0 +1,5 @@
+# The T-maze needs memory. Change the representation to FeedForwardNet and
+# watch it fail: without memory nothing beats guessing (fitness 0.5).
+problem               = TMaze
+representation        = RecurrentNet
+method.generations    = 150

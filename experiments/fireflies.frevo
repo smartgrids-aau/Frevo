@@ -1,0 +1,4 @@
+# Fireflies learn to flash in unison although each one sees only its neighbours.
+problem               = Fireflies
+representation        = MealyMachine
+method.generations    = 100

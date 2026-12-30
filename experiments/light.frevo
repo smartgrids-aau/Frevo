@@ -1,0 +1,4 @@
+# A robot learns to find a lamp.
+problem               = Light
+representation        = FeedForwardNet
+method.generations    = 100

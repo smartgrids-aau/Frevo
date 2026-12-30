@@ -1,0 +1,8 @@
+# Predators and prey evolve against each other, taking turns of ten generations.
+problem               = PredatorPrey
+representation        = RecurrentNet
+representation.hidden = 6
+method                = Coevolution
+method.population     = 20
+method.turn           = 10
+method.generations    = 100

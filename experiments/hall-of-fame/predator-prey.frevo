@@ -1,0 +1,14 @@
+# Does a hall of fame make co-evolved predators and prey more robust? (D31)
+# 'veterans' = champions of earlier generations that every candidate also has to face.
+problem               = PredatorPrey
+representation        = RecurrentNet
+representation.hidden = 6
+method                = Coevolution
+method.population     = 20
+method.turn           = 10
+method.generations    = 200
+method.veterans       = 0 | 1 | 4
+runs                  = 30
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3

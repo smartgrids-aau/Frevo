@@ -1,0 +1,16 @@
+# The GA of FREVO 1.5 ('study.ClassicGA') against the simplified GA, in long runs.
+# Run with experiments/ga-study/run.sh
+problem = Light
+representation = FeedForwardNet
+method = GA | study.ClassicGA
+method.generations = 1000
+runs = 20
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3
+
+# the GA settings these results were made with (the defaults are population 100 and mutationScale 1.67 since stage 6)
+GA.population = 50
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF

@@ -1,0 +1,6 @@
+# Team Pong. A game: candidates are ranked by playing each other.
+problem               = Pong
+representation        = FeedForwardNet
+method.population     = 30
+method.generations    = 60
+ranking               = SwissTournament

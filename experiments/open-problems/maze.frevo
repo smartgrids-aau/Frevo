@@ -1,0 +1,23 @@
+# A walled room with the goal inside and the only door on the far side; the robot is blind to the goal.
+# Closeness to the goal is a trap here - or so it was meant. Code of the problem and of novelty search: study/.
+problem               = study.HardMaze
+representation        = RecurrentNet
+RecurrentNet.hidden   = 6
+method                = GA | study.NoveltySearch | NEAT | CellularEA
+NEAT.population       = 100
+method.generations    = 500
+runs                  = 40
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3
+CellularEA.width = 10
+CellularEA.mutationScale = 1
+
+# the GA settings these results were made with (the defaults are population 100 and mutationScale 1.67 since stage 6)
+GA.population = 50
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF
+CellularEA.rateAdaptation = OFF
+CellularEA.rateScale = 1
+NEAT.rateScale = 1

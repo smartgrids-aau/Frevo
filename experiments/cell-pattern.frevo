@@ -1,0 +1,5 @@
+# A grid of identical cells grows a striped pattern.
+problem               = CellPattern
+problem.pattern       = STRIPES
+representation        = RecurrentNet
+method.generations    = 300

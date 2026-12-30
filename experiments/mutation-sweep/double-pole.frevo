@@ -1,0 +1,17 @@
+# Does the size of a mutation matter, and how many genes change at once? (D28, nine variants)
+# Run with experiments/mutation-sweep/run.sh
+problem = CartPole
+problem.poles = 2
+representation = RecurrentNet
+representation.hidden = 3
+method = GA
+representation.mutationStrength = 0.1 | 0.3 | 0.6 | 1.0
+representation.mutationRate = 0.1 | 0.3 | 1.0
+method.generations = 300
+runs = 20
+
+# the GA settings these results were made with (the defaults are population 100 and mutationScale 1.67 since stage 6)
+GA.population = 50
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF

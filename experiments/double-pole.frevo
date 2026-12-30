@@ -1,0 +1,7 @@
+# Two poles of different length on one cart: the hard version of the benchmark.
+problem               = CartPole
+problem.poles         = 2
+representation        = RecurrentNet
+representation.hidden = 3
+method                = CellularEA
+method.generations    = 400

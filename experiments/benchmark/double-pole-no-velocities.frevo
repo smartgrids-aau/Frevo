@@ -1,0 +1,14 @@
+# The hardest classic: two poles and no velocity sensors, so the controller
+# has to work out the velocities itself.
+problem               = CartPole
+problem.poles         = 2
+problem.velocities    = false
+representation        = RecurrentNet | NeatNet
+method                = GA | CMAES | NEAT
+RecurrentNet.hidden   = 3
+NeatNet.recurrent     = true
+CMAES.population      = 100
+NEAT.population       = 600
+method.generations    = 100000
+budget                = 60000
+runs                  = 10

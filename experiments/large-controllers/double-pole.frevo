@@ -1,0 +1,22 @@
+# Bigger and bigger networks on the double pole (which needs only a few neurons): how does the search cope
+# with hundreds and thousands of genes? RecurrentNet with 10, 30 and 60 hidden neurons has about
+# 200, 1 200 and 4 100 genes. Same number of evaluations for both methods.
+problem               = CartPole
+problem.poles         = 2
+representation        = RecurrentNet
+RecurrentNet.hidden   = 10 | 30 | 60
+method                = GA | CMAES
+CMAES.separable       = true
+GA.population         = 50
+CMAES.population      = 50
+method.generations    = 400
+runs                  = 20
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3
+
+# the settings these results were made with (the defaults changed in stage 6)
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF
+CMAES.stepSize = 0.5

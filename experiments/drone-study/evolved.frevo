@@ -1,0 +1,10 @@
+# Does it help drones to tell a teammate from an obstacle? Teams of 2, 4 and 6 with four levels of sensing.
+# After Fehervari, Elmenreich and Yanmaz (2012): 40 x 40 cells, 10 % obstacles, 400 steps, recurrent net with 4 hidden neurons.
+problem               = Drones
+problem.drones        = 2 | 4 | 6
+problem.team          = UNSEEN | FOUR | EIGHT | WIDE
+representation        = RecurrentNet
+representation.hidden = 4
+method                = GA
+method.generations    = 60
+runs                  = 8

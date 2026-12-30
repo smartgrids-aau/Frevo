@@ -1,0 +1,8 @@
+# Problem part of the method sweep: every method gets the same number of evaluations.
+problem = CartPole
+problem.poles = 2
+representation = RecurrentNet
+representation.hidden = 3
+budget = 15000
+method.generations = 100000
+runs = 15

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Starts FREVO; builds it first if necessary. Needs a JDK (17 or newer).
+# With Maven installed the build is "mvn package"; without, plain javac does it.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+JAR="$DIR/target/frevo.jar"
+CLASSES="$DIR/target/classes"
+STAMP="$DIR/target/.built"
+if [ ! -f "$STAMP" ] || [ -n "$(find "$DIR/src/main" "$DIR/pom.xml" -newer "$STAMP" -type f 2>/dev/null | head -1)" ]; then
+	echo "Building FREVO ..." >&2
+	if command -v mvn >/dev/null 2>&1; then
+		(cd "$DIR" && mvn -q -B package -DskipTests) || exit 1
+	else
+		"$DIR/build.sh" || exit 1
+	fi
+	touch "$STAMP"
+fi
+if [ -d "$CLASSES/frevo" ]; then
+	# FREVO_CLASSPATH: more classes or jars, for components of your own that are not in the source tree
+	CP="$CLASSES${FREVO_CLASSPATH:+:$FREVO_CLASSPATH}"
+	command -v cygpath >/dev/null 2>&1 && CP="$(cygpath -wp "$CP")"   # Git Bash on Windows
+	exec java -cp "$CP" frevo.cli.Main "$@"
+fi
+exec java -jar "$JAR" "$@"

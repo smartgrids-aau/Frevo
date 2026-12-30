@@ -1,0 +1,8 @@
+# Who can remember? The T-maze cannot be solved without memory.
+problem               = TMaze
+representation        = FeedForwardNet | RecurrentNet | SpikingNet | MealyMachine | NeatNet
+NeatNet.recurrent     = true
+method                = GA
+method.generations    = 100000
+budget                = 15000
+runs                  = 10

@@ -1,0 +1,19 @@
+# The same on a task that can use a large network: cells that grow a picture.
+problem               = CellPattern
+representation        = RecurrentNet
+RecurrentNet.hidden   = 10 | 30 | 60
+method                = GA | CMAES
+CMAES.separable       = true
+GA.population         = 50
+CMAES.population      = 50
+method.generations    = 400
+runs                  = 20
+
+# the mutation strength these results were made with (the default is 0.6 since stage 6)
+representation.mutationStrength = 0.3
+
+# the settings these results were made with (the defaults changed in stage 6)
+GA.mutationScale = 1
+GA.rateScale = 1
+GA.rateAdaptation = OFF
+CMAES.stepSize = 0.5

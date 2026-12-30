@@ -1,0 +1,11 @@
+# Predators and prey: size of a mutation x candidates per role, the same number of games for every variant.
+problem               = PredatorPrey
+representation        = RecurrentNet
+representation.hidden = 6
+method                = Coevolution
+method.turn           = 10
+method.mutationScale  = 0.5 | 1 | 1.67
+method.population     = 10 | 20 | 40
+budget                = 6000
+method.generations    = 100000
+runs                  = 8

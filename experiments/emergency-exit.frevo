@@ -1,0 +1,5 @@
+# 72 people leave a stadium through two gates.
+problem               = EmergencyExit
+representation        = SpikingNet
+method                = CellularEA
+method.generations    = 200

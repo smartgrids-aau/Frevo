@@ -1,55 +1,81 @@
-# FREVO
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/frevo_logo_dark.png">
+    <img src="docs/images/frevo_logo.png" alt="FREVO (Framework for Evolutionary Design)" width="241">
+  </picture>
+</h1>
 
-**Framework for evolutionary design**
+FREVO evolves controllers, which can be neural networks, state machines, etc. for simulated tasks like  balancing a pole, steering a robot to a light, getting a crowd out of a building, playing soccer as a team.
 
-## What is it?
+An experiment is put together from four groups of components:
 
-FREVO is an open-source framework developed in Java to help engineers and scientists in evolutionary design or optimization tasks. The major feature of FREVO is the componentwise decomposition and separation of the key building blocks for each optimization task. We identify these as the problem definition, solution representation, and the optimization method. This structure enables the components to be designed separately, allowing the user to easily swap and evaluate different configurations and methods or to connect an external simulation tool.
+| part | what it is | examples |
+|---|---|---|
+| **problem** | the simulation and its score | `CartPole`, `Light`, `Soccer`, `PredatorPrey` |
+| **representation** | the kind of controller that is evolved | `FeedForwardNet`, `RecurrentNet`, `SpikingNet`, `NeatNet`, `MealyMachine` |
+| **method** | the optimiser | `GA`, `CellularEA`, `NEAT`, `CMAES`, `Coevolution` |
+| **ranking** | how candidates are compared | `Absolute`, `SwissTournament` |
 
-This release contains the following components:
+Any combination can be run, so a question like "does a spiking network do this
+better than a plain neural network?" can be answered for any of the implemented problems.
 
-### Problem examples
-- **XOR**: The well-known XOR function to be evolved.
-- **InvertedPendulum**: A problem for controlling a small cart to balance an inverted pendulum.
-- **ttt2**: Tic Tac Toe on a 2x2 board.
-- **SimpleSoccer**: A simplified self-organized robot soccer simulation.
+## Quick start
 
-### Method examples
-- **NNGA**: A simple genetic algorithm that supports multiple populations and ranking algorithms.
-- **SSEA2D**: A 2-dimensional genetic algorithm where mutation and recombination operators only affect neighboring candidates.
+You need JDK version 17 or newer.
 
-### Representations examples
-- **FullyMeshedNet**: A fully-connected, recurrent, time-discrete, artificial neural network.
-- **LayeredNetwork**: Feedforward artificial neural network with one hidden layer.
-- **MealyFSM**: Mealy-machine FSM implementation.
+    ./frevo ui
 
-### Ranking examples
-- **AbsoluteRanking**: A simple ranking that sorts candidates with a single fitness.
-- **FullTournament**: A round-robin tournament meant for problems that can only be evaluated relatively.
-- **SwissSystem**: An optimized tournament with only Log2N rounds.
+opens the workbench in your browser: choose a problem, press *Run
+experiment*, watch.
 
-For more information, please refer to [FREVO on SourceForge](http://sourceforge.net/p/frevo).
+![The workbench](docs/images/workbench-results.png)
 
-## Installation
+FREVO also supports running experiments via the command line:
 
-FREVO requires the Java environment (version min. 1.6) to be installed. Type `java -version` in the console to see if you have the compatible version installed.
+    ./frevo run experiments/pole-balancing.frevo     # evolve a pole balancer (a few seconds)
+    ./frevo replay results/pole-balancing/run-000.json
+    # open replay.html in a browser and watch it
+    ./frevo export results/pole-balancing/run-000.json arduino
+    # controller.ino: the evolved controller as an Arduino sketch
+    # (arduino-fixed and c-fixed: integer arithmetic only, for processors without floating point)
 
-### To simply start FREVO with its GUI, follow these steps:
+The first call builds FREVO. On Windows use `frevo.bat`. Runs and variants share all
+processors; `./frevo report <dir> --retest 200` judges noisy results by unseen conditions.
 
-1. Start a console window and type:
-    ```sh
-    java -jar createscripts.jar
-    ```
-    This will create the script files used to start FREVO.
-2. Based on your operating system, run the following file:
-    - **Windows**: `launch_Frevo.bat`
-    - **Unix/Linux/Mac OSX**: `./launch_Frevo.sh`
+    ./frevo list                  # what is in the box
+    ./frevo info CartPole         # a component and its settings
+    ./frevo help                  # all commands
 
-## Developing with FREVO
+An experiment can be also described in a small text file:
 
-FREVO is primarily developed using Eclipse (www.eclipse.org). The Eclipse project file can be found in the root directory. Use "import existing project into workspace" to import FREVO into your Eclipse workspace.
+    # experiments/memory.frevo
+    problem               = TMaze
+    representation        = RecurrentNet
+    method.generations    = 150
 
-## Licensing
+and everything in it can be overridden on the command line:
 
-From Version 1.5 on this software is licensed as open source under the Apache License 2.0. Please find further information in the file `LICENSE`.
+    ./frevo run experiments/memory.frevo representation=FeedForwardNet runs=5
 
+## Documentation
+
+* [docs/GUIDE.md](docs/GUIDE.md) - using FREVO: workbench, experiments, results, replays, export
+* [docs/COMPONENTS.md](docs/COMPONENTS.md) - every component and every setting
+* [docs/EXTENDING.md](docs/EXTENDING.md) - writing your own problem, representation, method or ranking
+
+## Background
+
+FREVO was created at the Alpen-Adria-Universität Klagenfurt (I. Fehérvári,
+W. Elmenreich and others) as a tool for the evolutionary design of
+self-organising systems. This version is a rewrite of FREVO 1.5 that also
+brings in three later works: the export of controllers as source code
+(T. Sosnowski, 2017), spiking neural networks (S. Pavlović, 2025) and the
+co-evolution of predators and prey (E. Subotić, 2026). Each addition was 
+re-implemented on the new core.
+
+For a paper with a general overview on FREVo, please cite:
+
+A. Sobe, I. Fehérvári, and W. Elmenreich. [FREVO: A tool for evolving and evaluating self-organizing systems.](http://mobile.aau.at/publications/sobe-saso12-FREVO_A_Tool_for_Evolving_and_Evaluating_Self-organizing_Systems.pdf) In Proceedings of the 1st International Workshop on Evaluation for Self-Adaptive and Self-Organizing Systems, Lyon, France, September 2012.
+
+
+Licence: Apache License 2.0, see [LICENSE](LICENSE).

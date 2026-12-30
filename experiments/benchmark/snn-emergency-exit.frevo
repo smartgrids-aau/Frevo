@@ -1,0 +1,10 @@
+# The comparison of Stella Pavlovic's thesis on the new core: a spiking
+# network against a recurrent and a feed-forward one, with two methods,
+# ten runs of 40 000 evaluations each.
+problem               = EmergencyExit
+
+representation        = SpikingNet | RecurrentNet | FeedForwardNet
+method                = GA | CellularEA
+method.generations    = 100000
+budget                = 40000
+runs                  = 10

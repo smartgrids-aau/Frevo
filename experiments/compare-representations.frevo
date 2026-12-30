@@ -1,0 +1,9 @@
+# Ten runs of one setting. Copy this file, change the representation and
+# compare the summaries the runs print (mean and standard deviation).
+problem               = CartPole
+problem.task          = SWING_UP
+representation        = SpikingNet
+method                = GA
+method.generations    = 200
+runs                  = 10
+seed                  = 1

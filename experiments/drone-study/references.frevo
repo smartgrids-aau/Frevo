@@ -1,0 +1,9 @@
+# The simple algorithms on the same areas. Nothing evolves here: one generation, 300 flights.
+problem               = Drones
+problem.drones        = 2 | 4 | 6
+problem.pilot         = RANDOM_WALK | RANDOM_DIRECTION | COOPERATIVE
+problem.flights       = 300
+representation        = RecurrentNet
+method                = RandomSearch
+method.population     = 2
+method.generations    = 1

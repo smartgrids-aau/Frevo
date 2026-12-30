@@ -1,0 +1,7 @@
+# Self-organised synchronisation with different kinds of controllers.
+problem               = Fireflies
+representation        = FeedForwardNet | RecurrentNet | SpikingNet | MealyMachine
+method                = GA
+method.generations    = 100000
+budget                = 15000
+runs                  = 10

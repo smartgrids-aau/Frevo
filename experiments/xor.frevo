@@ -1,0 +1,3 @@
+# The smallest experiment: evolve a network that computes XOR.
+# Takes a second. Run it with:  ./frevo run experiments/xor.frevo
+problem = Xor

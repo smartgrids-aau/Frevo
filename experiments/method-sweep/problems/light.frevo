@@ -1,0 +1,6 @@
+# Problem part of the method sweep: every method gets the same number of evaluations.
+problem = Light
+representation = FeedForwardNet
+budget = 15000
+method.generations = 100000
+runs = 15
